@@ -9,8 +9,25 @@ from core.logger import logger
 
 load_dotenv()
 
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
-DEFAULT_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+try:
+    import streamlit as _st
+    _STREAMLIT_AVAILABLE = True
+except ImportError:
+    _STREAMLIT_AVAILABLE = False
+
+
+def _get_secret(key: str, default: str = "") -> str:
+    """Read from st.secrets (Streamlit Cloud) then fall back to env vars."""
+    if _STREAMLIT_AVAILABLE:
+        try:
+            return _st.secrets.get(key, os.getenv(key, default))
+        except Exception:
+            pass
+    return os.getenv(key, default)
+
+
+client = Groq(api_key=_get_secret("GROQ_API_KEY"))
+DEFAULT_MODEL = _get_secret("GROQ_MODEL", "llama-3.3-70b-versatile")
 _MAX_RETRIES = 5
 
 
